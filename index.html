@@ -1,0 +1,1241 @@
+<!-- Google Fonts: Calligraphic, Formal Serif & Clean UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Marck+Script&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM & ARCHIVAL PARCHMENT TOKENS
+       ========================================================================== */
+    :root {
+      --bg-velvet: #120d0a;
+      --bg-velvet-deep: #0b0705;
+      --parchment-light: #fbf7ee;
+      --parchment-mid: #f5ecda;
+      --parchment-warm: #ede0c6;
+      --ink-espresso: #231812;
+      --ink-sepia: #4a3528;
+      --ink-muted: #755b48;
+      --gold-leaf: #c59b37;
+      --gold-bright: #e6c468;
+      --gold-dark: #8c6819;
+      --crimson-wax: #7a1c1c;
+      --crimson-wax-deep: #4e0f0f;
+      --emerald-accent: #1f4d3a;
+      --border-engraved: rgba(140, 104, 25, 0.34);
+      --shadow-soft: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --radius-paper: 18px;
+      --radius-control: 10px;
+      --ease-royal: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(197, 155, 55, 0.12), transparent 55%),
+        radial-gradient(circle at 18% 82%, rgba(122, 28, 28, 0.12), transparent 50%),
+        radial-gradient(circle at 86% 24%, rgba(31, 77, 58, 0.12), transparent 48%),
+        linear-gradient(165deg, var(--bg-velvet) 0%, var(--bg-velvet-deep) 100%);
+      color: var(--ink-espresso);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(0.85rem, 3vw, 2.5rem);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle ambient candlelight & dust glow */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(230, 196, 104, 0.08) 1px, transparent 0);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Gold-leaf / confetti canvas layer */
+    #sparkleCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* ==========================================================================
+       SHARED PARCHMENT SURFACE & PAPER GRAIN
+       ========================================================================== */
+    .parchment-surface {
+      background:
+        radial-gradient(circle at 15% 12%, rgba(255, 252, 244, 0.85), transparent 48%),
+        radial-gradient(circle at 88% 86%, rgba(197, 155, 55, 0.11), transparent 52%),
+        linear-gradient(155deg, var(--parchment-light) 0%, var(--parchment-mid) 58%, var(--parchment-warm) 100%);
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        var(--shadow-soft),
+        0 0 0 1px rgba(230, 196, 104, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    /* Delicate archival fiber grain overlay */
+    .parchment-surface::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(74, 53, 40, 0.015) 0px,
+          rgba(74, 53, 40, 0.015) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(140, 104, 25, 0.014) 0px,
+          rgba(140, 104, 25, 0.014) 1px,
+          transparent 1px,
+          transparent 5px
+        );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .parchment-surface > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Engraved inner double border */
+    .engraved-frame {
+      border: 1px solid var(--border-engraved);
+      outline: 1px solid rgba(197, 155, 55, 0.18);
+      outline-offset: 5px;
+    }
+
+    /* ==========================================================================
+       STAGE 1: ENVELOPE & ARRIVAL NOTIFICATION EXPERIENCE
+       ========================================================================== */
+    .stage-wrapper {
+      width: 100%;
+      max-width: 800px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .envelope-scene {
+      width: 100%;
+      max-width: 580px;
+      margin: 0 auto;
+      transition: opacity 0.55s var(--ease-royal), transform 0.65s var(--ease-royal);
+    }
+
+    .envelope-scene.is-opening {
+      opacity: 0;
+      transform: translateY(-18px) scale(0.97);
+      pointer-events: none;
+    }
+
+    .envelope-card {
+      border-radius: var(--radius-paper);
+      padding: clamp(1.35rem, 4.5vw, 2.6rem);
+    }
+
+    .envelope-inner {
+      border-radius: calc(var(--radius-paper) - 6px);
+      padding: clamp(1.25rem, 4vw, 2.2rem);
+      text-align: center;
+    }
+
+    /* Top formal stamp & year badge */
+    .formal-stamp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding-bottom: 1rem;
+      margin-bottom: 1.4rem;
+      border-bottom: 1px solid rgba(140, 104, 25, 0.25);
+    }
+
+    .stamp-badge {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(0.68rem, 1.8vw, 0.76rem);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--emerald-accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .year-stamp {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(0.72rem, 1.8vw, 0.8rem);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ink-sepia);
+      padding: 0.25rem 0.68rem;
+      border: 1px solid rgba(140, 104, 25, 0.35);
+      border-radius: 999px;
+      background: rgba(197, 155, 55, 0.08);
+    }
+
+    .calligraphic-kicker {
+      font-family: 'Marck Script', 'Bad Script', cursive;
+      font-size: clamp(1.45rem, 4.4vw, 1.95rem);
+      color: var(--emerald-accent);
+      line-height: 1.3;
+      margin-bottom: 0.35rem;
+    }
+
+    .arrival-headline {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.65rem, 5vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--ink-espresso);
+      margin-bottom: 0.65rem;
+    }
+
+    .arrival-headline em {
+      font-style: italic;
+      color: var(--gold-dark);
+      font-weight: 600;
+    }
+
+    .arrival-subnote {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.05rem, 2.8vw, 1.25rem);
+      color: var(--ink-sepia);
+      max-width: 34rem;
+      margin: 0 auto 1.65rem;
+      line-height: 1.5;
+    }
+
+    /* Interactive Wax Seal & Flap Pocket */
+    .seal-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0.5rem auto 1.5rem;
+      position: relative;
+    }
+
+    .wax-seal-button {
+      width: clamp(94px, 22vw, 114px);
+      height: clamp(94px, 22vw, 114px);
+      border-radius: 50%;
+      border: 2px solid rgba(230, 196, 104, 0.72);
+      background:
+        radial-gradient(circle at 30% 28%, #b63232 0%, var(--crimson-wax) 52%, var(--crimson-wax-deep) 100%);
+      box-shadow:
+        0 14px 28px rgba(35, 24, 18, 0.36),
+        0 0 0 5px rgba(197, 155, 55, 0.16),
+        inset 0 2px 5px rgba(255, 224, 185, 0.42),
+        inset 0 -4px 8px rgba(26, 4, 4, 0.75);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fbf3dc;
+      transition: transform 0.35s var(--ease-royal), box-shadow 0.35s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    .wax-seal-button::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px dashed rgba(230, 196, 104, 0.65);
+      pointer-events: none;
+    }
+
+    .wax-seal-button:hover {
+      transform: scale(1.06) rotate(-3deg);
+      box-shadow:
+        0 18px 34px rgba(35, 24, 18, 0.45),
+        0 0 0 7px rgba(197, 155, 55, 0.25),
+        inset 0 2px 6px rgba(255, 232, 200, 0.55),
+        inset 0 -4px 8px rgba(26, 4, 4, 0.8);
+    }
+
+    .wax-seal-button:active {
+      transform: scale(0.96);
+    }
+
+    .wax-seal-year {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.02rem, 2.8vw, 1.24rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      line-height: 1.1;
+      color: #f9e8b4;
+    }
+
+    .wax-seal-label {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(251, 243, 220, 0.88);
+      margin-top: 0.22rem;
+    }
+
+    .seal-prompt {
+      margin-top: 0.85rem;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.5vw, 1.15rem);
+      color: var(--ink-muted);
+    }
+
+    /* Primary action button */
+    .open-letter-btn {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #fbf7ee;
+      background: linear-gradient(135deg, #3a271c 0%, var(--ink-espresso) 100%);
+      border: 1px solid rgba(197, 155, 55, 0.65);
+      border-radius: var(--radius-control);
+      padding: 0.85rem 1.75rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      box-shadow: 0 10px 22px rgba(35, 24, 18, 0.24);
+      transition: transform 0.25s var(--ease-royal), box-shadow 0.25s ease, background 0.25s ease;
+      min-height: 46px;
+    }
+
+    .open-letter-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px rgba(35, 24, 18, 0.34);
+      background: linear-gradient(135deg, #4b3325 0%, #2a1d15 100%);
+    }
+
+    .open-letter-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* ==========================================================================
+       STAGE 2: FULL FORMAL CALLIGRAPHIC LETTER SHEET
+       ========================================================================== */
+    .letter-sheet-wrapper {
+      display: none;
+      opacity: 0;
+      transform: translateY(22px) scale(0.985);
+      transition: opacity 0.75s var(--ease-royal), transform 0.8s var(--ease-royal);
+    }
+
+    .letter-sheet-wrapper.is-visible {
+      display: block;
+    }
+
+    .letter-sheet-wrapper.is-active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .letter-sheet {
+      border-radius: var(--radius-paper);
+      padding: clamp(1.1rem, 3.8vw, 2.8rem);
+    }
+
+    .letter-inner {
+      border-radius: calc(var(--radius-paper) - 6px);
+      padding: clamp(1.2rem, 4vw, 2.6rem);
+    }
+
+    /* Discreet top control bar inside letter */
+    .letter-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      padding-bottom: 1.2rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(140, 104, 25, 0.24);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .toolbar-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .ui-pill-btn {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--ink-sepia);
+      background: rgba(255, 252, 245, 0.75);
+      border: 1px solid rgba(140, 104, 25, 0.32);
+      border-radius: 8px;
+      padding: 0.45rem 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+      min-height: 36px;
+    }
+
+    .ui-pill-btn:hover {
+      background: rgba(197, 155, 55, 0.14);
+      border-color: var(--gold-dark);
+      color: var(--ink-espresso);
+    }
+
+    .ui-pill-btn[aria-pressed="true"] {
+      background: var(--ink-espresso);
+      color: #fbf7ee;
+      border-color: var(--ink-espresso);
+    }
+
+    .honorific-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .recipient-edit-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 252, 245, 0.78);
+      border: 1px solid rgba(140, 104, 25, 0.32);
+      border-radius: 8px;
+      padding: 0.24rem 0.65rem;
+      min-height: 36px;
+    }
+
+    .recipient-edit-box label {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .recipient-edit-box input {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink-espresso);
+      background: transparent;
+      border: none;
+      width: 11.5rem;
+      max-width: 46vw;
+      outline: none;
+    }
+
+    .recipient-edit-box input:focus {
+      border-bottom: 1px solid var(--gold-dark);
+    }
+
+    /* Letter Header & Calligraphic Flourish */
+    .letter-masthead {
+      text-align: center;
+      margin-bottom: 1.65rem;
+    }
+
+    .letter-crest {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(0.68rem, 1.65vw, 0.76rem);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--emerald-accent);
+      margin-bottom: 0.45rem;
+    }
+
+    .letter-flourish {
+      font-family: 'Pinyon Script', 'Marck Script', cursive;
+      font-size: clamp(1.9rem, 5vw, 2.65rem);
+      color: var(--gold-dark);
+      line-height: 1.2;
+      margin-bottom: 0.35rem;
+    }
+
+    .letter-salutation {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.6rem, 4.4vw, 2.35rem);
+      font-weight: 700;
+      color: var(--ink-espresso);
+      line-height: 1.22;
+    }
+
+    .letter-meta-line {
+      margin-top: 0.55rem;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.05rem, 2.4vw, 1.22rem);
+      color: var(--ink-muted);
+    }
+
+    .ornamental-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      margin: 1.35rem 0 1.65rem;
+      color: var(--gold-dark);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+    }
+
+    .ornamental-divider::before,
+    .ornamental-divider::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      max-width: 11rem;
+      background: linear-gradient(90deg, transparent, rgba(140, 104, 25, 0.55), transparent);
+    }
+
+    /* Creative Chapter Tabs inside the Letter */
+    .letter-chapters-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .chapter-tab {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1rem, 2.3vw, 1.15rem);
+      font-weight: 600;
+      color: var(--ink-sepia);
+      background: rgba(255, 252, 245, 0.58);
+      border: 1px solid rgba(140, 104, 25, 0.3);
+      border-radius: 999px;
+      padding: 0.42rem 1.05rem;
+      cursor: pointer;
+      transition: all 0.25s var(--ease-royal);
+      min-height: 40px;
+    }
+
+    .chapter-tab:hover {
+      border-color: var(--gold-dark);
+      color: var(--ink-espresso);
+      background: rgba(197, 155, 55, 0.12);
+    }
+
+    .chapter-tab.is-active {
+      background: linear-gradient(135deg, #3a271c 0%, var(--ink-espresso) 100%);
+      color: #fbf7ee;
+      border-color: var(--gold-leaf);
+      box-shadow: 0 6px 16px rgba(35, 24, 18, 0.2);
+    }
+
+    /* Letter Body Typography Modes */
+    .letter-body {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.18rem, 2.7vw, 1.42rem);
+      line-height: 1.78;
+      color: var(--ink-espresso);
+      max-width: 42rem;
+      margin: 0 auto;
+    }
+
+    .letter-body.calligraphy-mode {
+      font-family: 'Marck Script', 'Bad Script', cursive;
+      font-size: clamp(1.26rem, 2.9vw, 1.52rem);
+      line-height: 1.92;
+      letter-spacing: 0.01em;
+    }
+
+    .chapter-panel {
+      display: none;
+      animation: fadePanel 0.45s var(--ease-royal);
+    }
+
+    .chapter-panel.is-active {
+      display: block;
+    }
+
+    @keyframes fadePanel {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .letter-body p {
+      margin-bottom: 1.15rem;
+      text-align: left;
+    }
+
+    .drop-cap::first-letter {
+      font-family: 'Pinyon Script', 'Marck Script', cursive;
+      font-size: clamp(2.9rem, 6.2vw, 3.75rem);
+      float: left;
+      line-height: 0.78;
+      padding-top: 0.22rem;
+      padding-right: 0.55rem;
+      padding-bottom: 0.1rem;
+      color: var(--crimson-wax);
+    }
+
+    /* Poetic stanza styling */
+    .stanza-box {
+      margin: 1.2rem 0 1.45rem;
+      padding: clamp(1.15rem, 3vw, 1.7rem);
+      border-left: 3px solid var(--emerald-accent);
+      border-right: 1px solid rgba(140, 104, 25, 0.2);
+      border-top: 1px solid rgba(140, 104, 25, 0.2);
+      border-bottom: 1px solid rgba(140, 104, 25, 0.2);
+      border-radius: 4px 14px 14px 4px;
+      background: rgba(255, 253, 248, 0.66);
+      text-align: center;
+      font-style: italic;
+      line-height: 1.88;
+    }
+
+    .stanza-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-style: normal;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--emerald-accent);
+      margin-bottom: 0.65rem;
+    }
+
+    /* Wishes / blessings grid inside Chapter III */
+    .blessing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.95rem;
+      margin: 1.25rem 0 1.5rem;
+    }
+
+    .blessing-item {
+      padding: 1rem 1.1rem;
+      border-radius: 12px;
+      background: rgba(255, 252, 245, 0.76);
+      border: 1px solid rgba(140, 104, 25, 0.28);
+    }
+
+    .blessing-item-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--emerald-accent);
+      margin-bottom: 0.4rem;
+    }
+
+    .blessing-item-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: normal;
+      font-size: 1.12rem;
+      line-height: 1.5;
+      color: var(--ink-espresso);
+      margin-bottom: 0 !important;
+    }
+
+    /* Letter Signature & Seal Footer */
+    .letter-closing {
+      margin-top: 2rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid rgba(140, 104, 25, 0.28);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .closing-blessing {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.08rem, 2.4vw, 1.25rem);
+      color: var(--ink-sepia);
+      max-width: 25rem;
+    }
+
+    .signature-block {
+      text-align: right;
+      margin-left: auto;
+    }
+
+    .signature-from {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--emerald-accent);
+      margin-bottom: 0.25rem;
+    }
+
+    .signature-script {
+      font-family: 'Marck Script', 'Bad Script', cursive;
+      font-size: clamp(1.65rem, 4.2vw, 2.2rem);
+      color: var(--ink-espresso);
+      line-height: 1.25;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE TWEAKS FOR PHONES & DESKTOPS
+       ========================================================================== */
+    @media (max-width: 520px) {
+      .engraved-frame {
+        outline-offset: 3px;
+      }
+
+      .recipient-edit-box {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .recipient-edit-box input {
+        width: 100%;
+        max-width: none;
+        text-align: right;
+      }
+
+      .signature-block {
+        text-align: left;
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle gold-leaf & celebration confetti canvas -->
+  <canvas id="sparkleCanvas" aria-hidden="true"></canvas>
+
+  <main class="stage-wrapper" id="mainStage">
+    <!-- ======================================================================
+         1. INITIAL ENVELOPE / ARRIVAL NOTIFICATION CARD
+         ====================================================================== -->
+    <section class="envelope-scene" id="envelopeScene" aria-label="Xat kelgani haqida bildirishnoma">
+      <div class="parchment-surface envelope-card">
+        <div class="engraved-frame envelope-inner">
+          <div class="calligraphic-kicker" aria-hidden="true">Xonadonimizning ulug' tayanchiga</div>
+
+          <h1 class="arrival-headline">
+            Sizga xat keldi — <em>sevimli jiyanlaringizdan</em>
+          </h1>
+
+          <p class="arrival-subnote">
+            1976-yilda boshlangan nurli hayot yo'lingizning ellik yillik oltin yubileyi munosabati bilan muhrlangan rasmiy tabriknoma.
+          </p>
+
+          <div class="seal-stage">
+            <button
+              type="button"
+              class="wax-seal-button"
+              id="waxSealBtn"
+              aria-label="Oltin muhrni ochib xatni o'qing"
+            >
+              <span class="wax-seal-year">1976</span>
+              <span class="wax-seal-label">MUHRNI OCH</span>
+            </button>
+            <p class="seal-prompt">Muhrni bosing yoki quyidagi tugma orqali xatni oching</p>
+          </div>
+
+          <button type="button" class="open-letter-btn" id="openLetterBtn">
+            <span>Xatni ochish</span>
+            <span aria-hidden="true">✉</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         2. FULL FORMAL CALLIGRAPHIC LETTER SHEET
+         ====================================================================== -->
+    <article
+      class="letter-sheet-wrapper"
+      id="letterSheetWrapper"
+      aria-label="Sevimli jiyanlaringizdan rasmiy tabrik xati"
+    >
+      <div class="parchment-surface letter-sheet">
+        <div class="engraved-frame letter-inner">
+          <!-- Essential controls inside the letter experience -->
+          <div class="letter-toolbar">
+            <div class="toolbar-top-row">
+              <div class="toolbar-group">
+                <button
+                  type="button"
+                  class="ui-pill-btn"
+                  id="styleToggleBtn"
+                  aria-pressed="false"
+                  title="Xattotlik ko'rinishi va rasmiy serif shrift o'rtasida almashish"
+                >
+                  <span id="styleToggleLabel">Xattotlik ko'rinishi</span>
+                </button>
+              </div>
+
+              <div class="recipient-edit-box">
+                <label for="recipientNameInput">Murojaat:</label>
+                <input
+                  type="text"
+                  id="recipientNameInput"
+                  value="Hurmatli Amakim"
+                  maxlength="50"
+                  aria-label="Amakingizga hurmatli murojaat"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Formal Masthead -->
+          <header class="letter-masthead">
+            <div class="letter-crest">RASMIY YUBILEY TABRIKNOMASI • 1976 — 2026</div>
+            <div class="letter-flourish" aria-hidden="true">Assalomu alaykum va samimiy tabrik</div>
+            <h2 class="letter-salutation">
+              <span id="salutationName">Hurmatli Amakim</span>!
+            </h2>
+            <p class="letter-meta-line">
+              Tavalludingizning 50 yillik oltin yubileyi munosabati bilan — sevimli jiyanlaringizdan
+            </p>
+          </header>
+
+          <div class="ornamental-divider" aria-hidden="true">❖ 1976 • L • 2026 ❖</div>
+
+          <!-- Creative Interactive Chapters Inside the Letter -->
+          <nav class="letter-chapters-nav" role="tablist" aria-label="Xat bo'limlari">
+            <button
+              type="button"
+              class="chapter-tab is-active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-1"
+              id="tab-1"
+              data-target="panel-1"
+            >
+              Rasmiy Tabrik
+            </button>
+            <button
+              type="button"
+              class="chapter-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-2"
+              id="tab-2"
+              data-target="panel-2"
+            >
+              She'riy Satrlar
+            </button>
+            <button
+              type="button"
+              class="chapter-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-3"
+              id="tab-3"
+              data-target="panel-3"
+            >
+              Sevimli Jiyanlaringizdan
+            </button>
+          </nav>
+
+          <!-- Letter Body Panels -->
+          <div class="letter-body" id="letterBody">
+            <!-- CHAPTER 1: RASMIY TABRIK -->
+            <div
+              class="chapter-panel is-active"
+              id="panel-1"
+              role="tabpanel"
+              aria-labelledby="tab-1"
+            >
+              <p class="drop-cap">
+                Bugun — 1976-yilda boshlangan nurli va sharafli hayot yo'lingizning ellik yillik oltin dovoni qarshisida turib, barcha jiyanlaringiz nomidan <span class="recipient-inline-name">Hurmatli Amakim</span>ga eng chuqur hurmat, ehtirom va samimiy tabriklarimizni yo'llaymiz. Yarim asrlik hayot maktabi, halollik va sabr-bardosh bilan bezalgan bu ulug' sana xonadonimizning eng yorqin bayramidir.
+              </p>
+
+              <p>
+                Siz biz uchun shunchaki mehribon amaki emas, balki sinovli damlarda mustahkam tayanch, quvonchli kunlarimizning fayzi va murakkab qarorlarimizdagi dono maslahatgo'ysiz. So'zingizdagi vazminlik, qalbingizdagi kenglik va yaqinlarga ko'rsatgan g'amxo'rligingiz har birimiz uchun eng oliy ibrat bo'lib kelmoqda.
+              </p>
+
+              <p>
+                Ellik yil davomida el-yurt oldidagi obro'-e'tiboringiz, oilaga sadoqatingiz va qilgan ezgu ishlaringiz tufayli bugun qalblarimizda sizga nisbatan cheksiz minnatdorlik va faxr tuyg'usi hukm surmoqda.
+              </p>
+            </div>
+
+            <!-- CHAPTER 2: SHE'RIY SATRLAR -->
+            <div
+              class="chapter-panel"
+              id="panel-2"
+              role="tabpanel"
+              aria-labelledby="tab-2"
+            >
+              <div class="stanza-box">
+                <div class="stanza-title">OLTIN YUBILEYGA BAG'ISHLOV</div>
+                Yetmish oltinchi yilning fayzi bo'lib keldingiz,<br />
+                Ellik yillik umrga oltin naqshlar berdingiz.<br />
+                Jiyanlarning qalbida quyosh kabi porlab,<br />
+                Mehr-u hikmat bog'ida gul-u rayhon terdingiz!
+              </div>
+
+              <div class="stanza-box">
+                <div class="stanza-title">DUO VA EHTIROM SATRLARI</div>
+                So'zingizda haqiqat, nigohingizda nur bor,<br />
+                Har bir o'git, ibratda bir olam surur bor.<br />
+                Yuz yoshning-da to'yini ko'ring sog'-u salomat,<br />
+                Xonadoningiz uzra doim baxtu g'urur bor!
+              </div>
+            </div>
+
+            <!-- CHAPTER 3: JIYANLAR TILAKLARI -->
+            <div
+              class="chapter-panel"
+              id="panel-3"
+              role="tabpanel"
+              aria-labelledby="tab-3"
+            >
+              <p>
+                <strong class="recipient-inline-name">Hurmatli Amakim</strong>, har birimizning hayotimizda siz bilan bog'liq unutilmas xotiralar, samimiy suhbatlar va bizga bergan ishonchingiz bor. Sizning “qo'lingizdan keladi” degan bir og'iz daldangiz bizga katta kuch bag'ishlagan.
+              </p>
+
+              <div class="blessing-grid" id="blessingGrid">
+                <div class="blessing-item">
+                  <div class="blessing-item-title">✦ Hikmat va Tajriba</div>
+                  <p class="blessing-item-text">
+                    Hayot sinovlarida toblangan dono maslahatlaringiz biz uchun eng ishonchli yo'lchi yulduz. Sizga mustahkam sog'lik va xotirjamlik tilaymiz.
+                  </p>
+                </div>
+                <div class="blessing-item">
+                  <div class="blessing-item-title">✦ Mehr va G'amxo'rlik</div>
+                  <p class="blessing-item-text">
+                    Jiyanlaringizning har bir yutug'iga chin dildan quvonadigan mehribon qalbingizga ta'zim. Doimo e'zozda va hurmatda yuring.
+                  </p>
+                </div>
+            <!-- CHAPTER 3: SEVIMLI JIYANLARINGIZDAN -->
+            <div
+              class="chapter-panel"
+              id="panel-3"
+              role="tabpanel"
+              aria-labelledby="tab-3"
+            >
+              <p>
+                <strong class="recipient-inline-name">Hurmatli Amakim</strong>, har birimizning hayotimizda siz bilan bog'liq unutilmas xotiralar, samimiy suhbatlar va bizga bergan ishonchingiz bor. Sizning “qo'lingizdan keladi” degan bir og'iz daldangiz bizga katta kuch bag'ishlagan.
+              </p>
+
+              <div class="blessing-grid" id="blessingGrid">
+                <div class="blessing-item">
+                  <div class="blessing-item-title">✦ Hikmat va Tajriba</div>
+                  <p class="blessing-item-text">
+                    Hayot sinovlarida toblangan dono maslahatlaringiz biz uchun eng ishonchli yo'lchi yulduz. Sizga mustahkam sog'lik va xotirjamlik tilaymiz.
+                  </p>
+                </div>
+                <div class="blessing-item">
+                  <div class="blessing-item-title">✦ Mehr va G'amxo'rlik</div>
+                  <p class="blessing-item-text">
+                    Jiyanlaringizning har bir yutug'iga chin dildan quvonadigan mehribon qalbingizga ta'zim. Doimo e'zozda va hurmatda yuring.
+                  </p>
+                </div>
+                <div class="blessing-item">
+                  <div class="blessing-item-title">✦ Uzoq Umr Duosi</div>
+                  <p class="blessing-item-text">
+                    Tan-sihatlik, fayz-u baraka va farzandlar-u nevaralar kamolini ko'rish nasib etsin! Ellik yillik oltin yubileyingiz muborak bo'lsin!
+                  </p>
+                </div>
+              </div>
+
+              <p>
+                Bugungi tug'ilgan kuningiz va 50 yillik oltin yubileyingiz bilan yana bir bor chin qalbimizdan muborakbod etamiz!
+              </p>
+            </div>
+          </div>
+
+          <!-- Formal Closing & Calligraphic Signature -->
+          <footer class="letter-closing">
+            <p class="closing-blessing">
+              Yaratgan Egam sizga mustahkam sog'lik, xotirjamlik, barakali umr va bitmas-tuganmas baxt ato etsin.
+            </p>
+
+            <div class="signature-block">
+              <div class="signature-from">SEVIMLI JIYANLARINGIZDAN</div>
+              <div class="signature-script">Cheksiz hurmat va mehr bilan</div>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // DOM References
+      const envelopeScene = document.getElementById("envelopeScene");
+      const letterSheetWrapper = document.getElementById("letterSheetWrapper");
+      const waxSealBtn = document.getElementById("waxSealBtn");
+      const openLetterBtn = document.getElementById("openLetterBtn");
+      const styleToggleBtn = document.getElementById("styleToggleBtn");
+      const styleToggleLabel = document.getElementById("styleToggleLabel");
+      const letterBody = document.getElementById("letterBody");
+      const recipientInput = document.getElementById("recipientNameInput");
+      const salutationName = document.getElementById("salutationName");
+      const inlineNames = document.querySelectorAll(".recipient-inline-name");
+      const chapterTabs = document.querySelectorAll(".chapter-tab");
+      const chapterPanels = document.querySelectorAll(".chapter-panel");
+
+      // ======================================================================
+      // 1. WEB AUDIO API CEREMONIAL CHIME (NO EXTERNAL FILES)
+      // ======================================================================
+      let audioCtx = null;
+
+      function playCeremonialChime(notes) {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+
+          const freqs = notes || [523.25, 659.25, 783.99, 1046.5];
+          const now = audioCtx.currentTime;
+
+          freqs.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.07, now + idx * 0.09 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.85);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now + idx * 0.09);
+            osc.stop(now + idx * 0.09 + 0.9);
+          });
+        } catch (_err) {
+          // Audio playback blocked or unavailable; fail silently
+        }
+      }
+
+      // ======================================================================
+      // 2. GOLD-LEAF & CELEBRATORY CONFETTI ENGINE
+      // ======================================================================
+      const canvas = document.getElementById("sparkleCanvas");
+      const ctx = canvas.getContext("2d");
+      let sparks = [];
+      let rafId = null;
+
+      function resizeSparkleCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeSparkleCanvas, { passive: true });
+      resizeSparkleCanvas();
+
+      class GoldConfetti {
+        constructor(x, y) {
+          this.x = x;
+          this.y = y;
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 4.6 + 1.2;
+          this.vx = Math.cos(angle) * speed;
+          this.vy = Math.sin(angle) * speed - 1.4;
+          this.w = Math.random() * 6 + 3;
+          this.h = Math.random() * 3.5 + 2;
+          this.alpha = 1;
+          this.decay = Math.random() * 0.015 + 0.009;
+          this.rotation = Math.random() * Math.PI * 2;
+          this.vRot = (Math.random() - 0.5) * 0.18;
+          const palette = ["#e6c468", "#c59b37", "#fff3cc", "#2d6a4f", "#9b2929"];
+          this.color = palette[Math.floor(Math.random() * palette.length)];
+        }
+
+        update() {
+          this.vx *= 0.976;
+          this.vy = this.vy * 0.976 + 0.06;
+          this.x += this.vx;
+          this.y += this.vy;
+          this.rotation += this.vRot;
+          this.alpha -= this.decay;
+        }
+
+        draw() {
+          if (this.alpha <= 0) return;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, this.alpha);
+          ctx.translate(this.x, this.y);
+          ctx.rotate(this.rotation);
+          ctx.fillStyle = this.color;
+          ctx.fillRect(-this.w / 2, -this.h / 2, this.w, this.h);
+          ctx.restore();
+        }
+      }
+
+      function emitCelebrationBurst(originX, originY, count = 52) {
+        const cx = typeof originX === "number" ? originX : window.innerWidth * 0.5;
+        const cy = typeof originY === "number" ? originY : window.innerHeight * 0.42;
+        for (let i = 0; i < count; i++) {
+          sparks.push(new GoldConfetti(cx, cy));
+        }
+        if (!rafId) {
+          animateSparks();
+        }
+      }
+
+      function animateSparks() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          sparks[i].update();
+          sparks[i].draw();
+          if (sparks[i].alpha <= 0) {
+            sparks.splice(i, 1);
+          }
+        }
+        if (sparks.length > 0) {
+          rafId = requestAnimationFrame(animateSparks);
+        } else {
+          rafId = null;
+        }
+      }
+
+      // ======================================================================
+      // 3. ENVELOPE UNSEALING & REVEAL TRANSITION
+      // ======================================================================
+      function unsealLetter(triggerEvent) {
+        let bx = window.innerWidth * 0.5;
+        let by = window.innerHeight * 0.45;
+        if (triggerEvent && typeof triggerEvent.clientX === "number" && triggerEvent.clientX > 0) {
+          bx = triggerEvent.clientX;
+          by = triggerEvent.clientY;
+        }
+        emitCelebrationBurst(bx, by, 54);
+        playCeremonialChime([523.25, 659.25, 783.99, 1046.5]);
+
+        envelopeScene.classList.add("is-opening");
+
+        window.setTimeout(() => {
+          envelopeScene.style.display = "none";
+          letterSheetWrapper.classList.add("is-visible");
+          void letterSheetWrapper.offsetWidth;
+          letterSheetWrapper.classList.add("is-active");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }, 380);
+      }
+
+      waxSealBtn.addEventListener("click", unsealLetter);
+      openLetterBtn.addEventListener("click", unsealLetter);
+
+      // ======================================================================
+      // 4. CALLIGRAPHY VS. FORMAL SERIF TOGGLE
+      // ======================================================================
+      styleToggleBtn.addEventListener("click", () => {
+        const isCalligraphic = letterBody.classList.toggle("calligraphy-mode");
+        styleToggleBtn.setAttribute("aria-pressed", String(isCalligraphic));
+        styleToggleLabel.textContent = isCalligraphic
+          ? "Rasmiy serif shrift"
+          : "Xattotlik ko'rinishi";
+      });
+
+      // ======================================================================
+      // 5. RESPECTFUL HONORIFIC & SALUTATION PERSONALIZATION
+      // ======================================================================
+      const DEFAULT_HONORIFIC = "Hurmatli Amakim";
+
+      function syncHonorificUI(value) {
+        const clean = value.trim() || DEFAULT_HONORIFIC;
+        salutationName.textContent = clean;
+        inlineNames.forEach((node) => {
+          node.textContent = clean;
+        });
+      }
+
+      recipientInput.addEventListener("input", () => {
+        syncHonorificUI(recipientInput.value);
+      });
+
+      // ======================================================================
+      // 6. CHAPTER TABS INSIDE THE LETTER
+      // ======================================================================
+      chapterTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const targetId = tab.getAttribute("data-target");
+
+          chapterTabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle("is-active", active);
+            t.setAttribute("aria-selected", String(active));
+          });
+
+          chapterPanels.forEach((panel) => {
+            panel.classList.toggle("is-active", panel.id === targetId);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
